@@ -97,36 +97,65 @@ templates    (id, name, category, preview_url, is_premium)
 
 ## Prototype Task List
 
+### Current Implementation Status
+
+Done:
+- Phase 0: Next.js + Tailwind project setup
+- Phase 1: Login / Register / Forgot password UI, profile page, plan status
+- Phase 2: 5 templates, template picker, mobile-first preview component
+- Phase 3: card builder, free-tier field limit, live preview, local save/publish, slug generation
+
+Partial:
+- Supabase: schema exists, but Supabase Cloud project/Auth settings are not configured yet
+- Auth: email auth path exists, Google OAuth intentionally skipped
+- Public page: `/[slug]` route exists, but still uses preview/default data
+- Polish: mobile-first layout exists, but real phone QA is still pending
+
+Not started:
+- Vercel deploy
+- GitHub repo/branch/push
+- QR code and sharing tools
+- RSVP system
+- Guest list dashboard
+- Stripe/freemium upgrade flow
+- SEO/OG, analytics, Terms/Privacy, soft launch
+
+### Unassigned / Cross-phase Requirement
+- [ ] User สามารถเปิดและใช้งาน invitation จากโทรศัพท์ได้จริง ยังไม่สรุปว่าจะจัดเข้า Phase ไหน
+  - ต้องรองรับ mobile browser ผ่าน public link
+  - ต้องทดสอบ flow หลักบนมือถือ: เปิดบัตรเชิญ, อ่านรายละเอียด, กด RSVP, แชร์/เปิด QR link
+  - อาจเกี่ยวข้องกับ Phase 4 Public Invitation Page, Phase 5 QR Code & Sharing, Phase 6 RSVP System หรือ Phase 9 Polish & Launch Prep
+
 ### Phase 0 — Setup (วันที่ 1–3)
-- [ ] ตั้ง Next.js project + Tailwind CSS
-- [ ] ตั้ง Supabase project (Auth, DB schema)
+- [x] ตั้ง Next.js project + Tailwind CSS
+- [ ] ตั้ง Supabase project (Auth, DB schema) — partial: มี `supabase/schema.sql` แล้ว แต่ยังไม่ได้สร้าง Supabase Cloud project/Auth settings
 - [ ] Deploy skeleton บน Vercel
 - [ ] สร้าง GitHub repo + branch strategy (main / dev)
 
 ### Phase 1 — Auth & User (วันที่ 3–5)
-- [ ] Email + Google OAuth ด้วย Supabase Auth
-- [ ] หน้า Login / Register / Forgot password
-- [ ] User profile + plan status (free/premium)
+- [ ] Email + Google OAuth ด้วย Supabase Auth — partial: Email auth path พร้อมแล้ว, Google OAuth ยังไม่ได้ทำ
+- [x] หน้า Login / Register / Forgot password
+- [x] User profile + plan status (free/premium)
 
 ### Phase 2 — Template System (วันที่ 5–10)
-- [ ] ออกแบบ 5 templates (HTML/CSS ต่างกันด้วย theme)
+- [x] ออกแบบ 5 templates (HTML/CSS ต่างกันด้วย theme)
   - Wedding (soft floral)
   - Corporate (clean minimal)
   - Birthday (colorful festive)
   - Party/Casual (bold graphic)
   - General (neutral)
-- [ ] Template picker UI
-- [ ] Preview card component แบบ mobile-first
+- [x] Template picker UI
+- [x] Preview card component แบบ mobile-first
 
 ### Phase 3 — Card Builder (วันที่ 10–16)
-- [ ] Customize form: ชื่องาน, วันที่, สถานที่, เวลา, ข้อความเพิ่มเติม
-- [ ] จำกัด Free tier: 3 custom fields เท่านั้น
-- [ ] Live preview ขณะแก้ไข
-- [ ] Save draft / Publish
-- [ ] Auto-generate slug (readable URL)
+- [x] Customize form: ชื่องาน, วันที่, สถานที่, เวลา, ข้อความเพิ่มเติม
+- [x] จำกัด Free tier: 3 custom fields เท่านั้น
+- [x] Live preview ขณะแก้ไข
+- [x] Save draft / Publish — local storage fallback
+- [x] Auto-generate slug (readable URL)
 
 ### Phase 4 — Public Invitation Page (วันที่ 14–18)
-- [ ] หน้า /[slug] แสดงบัตรเชิญสวยงามบน mobile
+- [ ] หน้า /[slug] แสดงบัตรเชิญสวยงามบน mobile — partial: มี preview route แล้ว แต่ยังไม่ได้ดึงข้อมูลการ์ดจริงจาก storage/database
 - [ ] Countdown timer ถึงวันงาน
 - [ ] ปุ่ม Add to Calendar (Google / Apple)
 - [ ] Map link (Google Maps)
@@ -153,11 +182,11 @@ templates    (id, name, category, preview_url, is_premium)
 - [ ] Lock UI บน Premium templates (blur + upgrade prompt)
 - [ ] Upgrade flow (Stripe Checkout)
 - [ ] Webhook: อัปเดต plan หลัง payment สำเร็จ
-- [ ] Plan badge บน dashboard
+- [ ] Plan badge บน dashboard — partial: มี plan badge บน profile แล้ว แต่ยังไม่มี dashboard
 
 ### Phase 9 — Polish & Launch Prep (วันที่ 28–30)
-- [ ] Mobile responsiveness ทุกหน้า
-- [ ] Loading states + error messages
+- [ ] Mobile responsiveness ทุกหน้า — partial: layout เป็น mobile-first แล้ว แต่ยังไม่ได้ QA บนมือถือจริงครบทุก flow
+- [ ] Loading states + error messages — partial: มีบางหน้า เช่น auth/builder fallback แต่ยังไม่ครบทั้งแอป
 - [ ] SEO + OG tags
 - [ ] Basic analytics (Vercel Analytics หรือ Plausible)
 - [ ] Terms of Service / Privacy Policy stub
