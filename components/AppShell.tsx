@@ -1,15 +1,20 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Sparkles } from "lucide-react";
 
 const links = [
   { href: "/", label: "Home" },
-  { href: "/login", label: "Login" },
   { href: "/templates", label: "Templates" },
   { href: "/create", label: "Builder" },
-  { href: "/profile", label: "Profile" }
+  { href: "/profile", label: "Profile" },
+  { href: "/login", label: "Login" }
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
   return (
     <main className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-ink/85 backdrop-blur">
@@ -23,7 +28,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="hidden items-center gap-1 sm:flex">
             {links.map((link) => (
               <Link
-                className="rounded-lg px-3 py-2 text-sm text-zinc-300 transition hover:bg-white/10 hover:text-white"
+                className={topBarButtonClass(isActivePath(pathname, link.href))}
                 href={link.href}
                 key={link.href}
               >
@@ -33,7 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <Link
             href="/create"
-            className="rounded-lg bg-coral px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#ff665c]"
+            className={topBarButtonClass(isActivePath(pathname, "/create"), "px-4 font-semibold")}
           >
             Create
           </Link>
@@ -42,4 +47,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {children}
     </main>
   );
+}
+
+function isActivePath(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function topBarButtonClass(isActive: boolean, extra = "") {
+  const base =
+    "rounded-lg bg-white/10 px-3 py-2 text-sm text-white transition-colors duration-200 ease-out hover:bg-[#333333] hover:text-white";
+  const active = isActive ? "bg-white text-ink" : "";
+
+  return [base, active, extra].filter(Boolean).join(" ");
 }

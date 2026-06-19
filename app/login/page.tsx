@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Mail, Lock, KeyRound } from "lucide-react";
+import { Chrome, Mail, Lock, KeyRound } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { ensureSupabaseProfile } from "@/lib/cards";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { storeUser } from "@/lib/storage";
 
@@ -14,6 +15,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const title = useMemo(() => {
     if (mode === "register") return "Create account";
@@ -28,16 +30,22 @@ export default function LoginPage() {
     try {
       if (isSupabaseConfigured && supabase) {
         if (mode === "register") {
-          const { error } = await supabase.auth.signUp({ email, password });
+          const { data, error } = await supabase.auth.signUp({ email, password });
           if (error) throw error;
+          if (data.session && data.user) {
+            await ensureSupabaseProfile(data.user.id, data.user.email);
+          }
           setMessage("Check your email to confirm the new account.");
         } else if (mode === "forgot") {
           const { error } = await supabase.auth.resetPasswordForEmail(email);
           if (error) throw error;
           setMessage("Password reset email sent.");
         } else {
-          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
           if (error) throw error;
+          if (data.user) {
+            await ensureSupabaseProfile(data.user.id, data.user.email);
+          }
           storeUser({ email, plan: "free" });
           setMessage("Signed in with Supabase.");
         }
@@ -52,6 +60,29 @@ export default function LoginPage() {
     }
   }
 
+  async function continueWithGoogle() {
+    setIsGoogleLoading(true);
+    setMessage("");
+
+    try {
+      if (!isSupabaseConfigured || !supabase) {
+        throw new Error("Add Supabase env vars before using Google sign-in.");
+      }
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`
+        }
+      });
+
+      if (error) throw error;
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Google sign-in failed.");
+      setIsGoogleLoading(false);
+    }
+  }
+
   return (
     <AppShell>
       <section className="mx-auto grid min-h-[calc(100vh-65px)] max-w-6xl place-items-center px-4 py-10">
@@ -60,9 +91,18 @@ export default function LoginPage() {
             <p className="text-sm font-semibold uppercase tracking-[0.22em] text-coral">Phase 1</p>
             <h1 className="mt-3 text-3xl font-semibold">{title}</h1>
             <p className="mt-2 text-sm leading-6 text-zinc-400">
-              Email auth is wired for Supabase when env vars exist. Google OAuth is intentionally left out.
+              Continue with email or use Google sign-in when the Supabase provider is enabled.
             </p>
           </div>
+          <button
+            className="mb-5 flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-3 font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={isGoogleLoading}
+            onClick={continueWithGoogle}
+            type="button"
+          >
+            <Chrome size={18} />
+            {isGoogleLoading ? "Connecting..." : "Continue with Google"}
+          </button>
           <div className="mb-5 grid grid-cols-3 gap-2 rounded-lg bg-white/5 p-1">
             {(["login", "register", "forgot"] as Mode[]).map((item) => (
               <button

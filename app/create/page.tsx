@@ -6,10 +6,12 @@ import Link from "next/link";
 import { Eye, Lock, Save, Send } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { InvitePreview } from "@/components/InvitePreview";
+import { saveCardDraft } from "@/lib/cards";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import { defaultDraft, templates } from "@/lib/templates";
 import { slugify } from "@/lib/slug";
 import { getStoredDraft, getStoredUser, storeDraft } from "@/lib/storage";
-import type { CardDraft, Plan } from "@/lib/types";
+import type { CardDraft, CardStatus, Plan } from "@/lib/types";
 
 const fields = [
   { key: "title", label: "ชื่องาน", type: "text" },
@@ -51,6 +53,7 @@ function CreateContent() {
   });
   const [plan] = useState<Plan>(() => getStoredUser()?.plan ?? "free");
   const [message, setMessage] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   const customFieldLimit = plan === "free" ? 3 : fields.length;
 
@@ -74,11 +77,28 @@ function CreateContent() {
     });
   }
 
-  function save(status: "draft" | "published") {
-    const next = { ...draft, status };
-    setDraft(next);
-    storeDraft(next);
-    setMessage(status === "published" ? `Published locally at /${next.slug}` : "Draft saved locally.");
+  async function save(status: CardStatus) {
+    setIsSaving(true);
+    setMessage("");
+
+    try {
+      const next = { ...draft, status };
+
+      if (isSupabaseConfigured) {
+        const saved = await saveCardDraft(next, status);
+        setDraft(saved);
+        storeDraft(saved);
+        setMessage(status === "published" ? `Published to Supabase at /${saved.slug}` : "Draft saved to Supabase.");
+      } else {
+        setDraft(next);
+        storeDraft(next);
+        setMessage(status === "published" ? `Published locally at /${next.slug}` : "Draft saved locally.");
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to save this card.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -95,17 +115,19 @@ function CreateContent() {
           <div className="flex gap-3">
             <button
               className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-3 font-semibold transition hover:bg-white/10"
+              disabled={isSaving}
               onClick={() => save("draft")}
               type="button"
             >
-              <Save size={18} /> Save draft
+              <Save size={18} /> {isSaving ? "Saving..." : "Save draft"}
             </button>
             <button
               className="inline-flex items-center gap-2 rounded-lg bg-coral px-4 py-3 font-semibold text-white transition hover:bg-[#ff665c]"
+              disabled={isSaving}
               onClick={() => save("published")}
               type="button"
             >
-              <Send size={18} /> Publish
+              <Send size={18} /> {isSaving ? "Saving..." : "Publish"}
             </button>
           </div>
         </div>

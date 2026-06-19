@@ -4,6 +4,13 @@ import type { AppUser, CardDraft } from "@/lib/types";
 
 const userKey = "invitecard:user";
 const draftKey = "invitecard:draft";
+const userChangeEvent = "invitecard:user-change";
+
+function notifyUserChange() {
+  window.dispatchEvent(new Event(userChangeEvent));
+}
+
+export { userChangeEvent };
 
 export function getStoredUser(): AppUser | null {
   if (typeof window === "undefined") return null;
@@ -13,10 +20,12 @@ export function getStoredUser(): AppUser | null {
 
 export function storeUser(user: AppUser) {
   window.localStorage.setItem(userKey, JSON.stringify(user));
+  notifyUserChange();
 }
 
 export function clearUser() {
   window.localStorage.removeItem(userKey);
+  notifyUserChange();
 }
 
 export function getStoredDraft(): CardDraft | null {
